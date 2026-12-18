@@ -611,3 +611,6 @@ This repo participates in the **Stellar Wave Program** on [Drips](https://drips.
 
 <!-- handsoff-issue-432 -->
 - #432: Expose the source and destination relationship of a merged will
+
+<!-- handsoff-issue-433 -->
+- #433: Support an irrevocable freeze of selected estate settings
