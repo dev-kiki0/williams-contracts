@@ -608,3 +608,6 @@ This repo participates in the **Stellar Wave Program** on [Drips](https://drips.
 
 <!-- handsoff-issue-424 -->
 - #424: Expose a bounded status-only batch read
+
+<!-- handsoff-issue-432 -->
+- #432: Expose the source and destination relationship of a merged will
