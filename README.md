@@ -611,3 +611,6 @@ This repo participates in the **Stellar Wave Program** on [Drips](https://drips.
 
 <!-- handsoff-issue-428 -->
 - #428: Support two-step handoff of beneficiary addresses
+
+<!-- handsoff-issue-429 -->
+- #429: Provide an incremental owner top-up for multiple tokens
