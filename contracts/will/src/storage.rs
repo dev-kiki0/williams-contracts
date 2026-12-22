@@ -1412,6 +1412,23 @@ pub fn get_beneficiary_wills(env: &Env, beneficiary: &Address) -> Vec<u64> {
         .unwrap_or_else(|| Vec::new(env))
 }
 
+/// Returns the number of will ids currently indexed for `beneficiary` (#470).
+///
+/// Reads `BeneficiaryWills` and returns its length without returning the ID
+/// vector to the caller, extending the entry's TTL when present.
+pub fn get_beneficiary_wills_count(env: &Env, beneficiary: &Address) -> u32 {
+    let key = DataKey::BeneficiaryWills(beneficiary.clone());
+    let ids: Option<Vec<u64>> = env.storage().persistent().get(&key);
+    if let Some(ids) = ids {
+        env.storage()
+            .persistent()
+            .extend_ttl(&key, LIFETIME_THRESHOLD, BUMP_AMOUNT);
+        ids.len()
+    } else {
+        0
+    }
+}
+
 /// Adds `will_id` to the global index of Triggered wills, if not already present.
 ///
 /// ## Why this index is bounded
@@ -2122,6 +2139,30 @@ pub fn paginate_history(
         }
     }
     result
+}
+
+/// Returns a bounded page of compact transition headers (`seq`, `from_status`,
+/// `to_status`) for `will_id`, oldest-first (#472).
+///
+/// Shares the exact `seq`-based cursor, `limit` cap, and TTL refresh semantics
+/// of [`paginate_history`] while omitting `will_id`, `actor`, `action`, and
+/// `timestamp`.
+pub fn paginate_history_headers(
+    env: &Env,
+    will_id: u64,
+    cursor: Option<u64>,
+    limit: u32,
+) -> Vec<crate::types::WillStatusTransitionHeader> {
+    let page = paginate_history(env, will_id, cursor, limit);
+    let mut headers = Vec::new(env);
+    for entry in page.iter() {
+        headers.push_back(crate::types::WillStatusTransitionHeader {
+            seq: entry.seq,
+            from_status: entry.from_status,
+            to_status: entry.to_status,
+        });
+    }
+    headers
 }
 
 /// Archives a will by moving it to the archived storage and removing it from
